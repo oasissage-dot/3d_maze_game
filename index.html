@@ -154,34 +154,48 @@ async function saveMazeScore(name, seconds) {
   }
 }
 
-async function saveMazeScore(name, seconds) {
+
+async function loadMazeLeaderboard() {
+  const list = document.getElementById("mazeLeaderboard");
+
   try {
     const response = await fetch(
-      SUPABASE_URL + "/rest/v1/maze_scores",
+      SUPABASE_URL +
+      "/rest/v1/maze_scores?select=player_name,time_seconds&order=time_seconds.asc&limit=10",
       {
-        method: "POST",
         headers: {
-          "apikey": SUPABASE_KEY,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          player_name: name,
-          time_seconds: seconds
-        })
+          "apikey": SUPABASE_KEY
+        }
       }
     );
-    
 
     if (!response.ok) {
       throw new Error(await response.text());
     }
 
-    console.log("Maze score saved successfully!");
+    const scores = await response.json();
+    list.innerHTML = "";
+
+    if (scores.length === 0) {
+      list.textContent = "No scores yet!";
+      return;
+    }
+
+    scores.forEach((score, index) => {
+      const item = document.createElement("li");
+
+      item.textContent =
+        `${score.player_name} - ${score.time_seconds}s`;
+
+      list.appendChild(item);
+    });
+
   } catch (error) {
-    console.error("Error saving maze score:", error);
+    list.textContent = "Unable to load scores.";
+    console.error("Leaderboard error:", error);
   }
 }
+
   
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
