@@ -92,6 +92,25 @@ button {
   <p id="message"></p>
 </div>
 
+<div id="leaderboardPanel" style="
+  position:absolute;
+  top:15px;
+  right:15px;
+  z-index:10;
+  background:rgba(0,0,0,0.8);
+  padding:15px;
+  border-radius:12px;
+  color:white;
+  max-width:220px;
+  max-height:70vh;
+  overflow-y:auto;
+">
+  <h3>🏆 Fastest Players</h3>
+  <ol id="mazeLeaderboard">
+    <li>Loading scores...</li>
+  </ol>
+</div>
+
 <div id="controls">
   <button data-key="ArrowUp">▲</button><br>
   <button data-key="ArrowLeft">◀</button>
@@ -122,6 +141,37 @@ async function saveMazeScore(name, seconds) {
         })
       }
     );
+    
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    console.log("Maze score saved successfully!");
+    loadMazeLeaderboard();
+  } catch (error) {
+    console.error("Error saving maze score:", error);
+  }
+}
+
+async function saveMazeScore(name, seconds) {
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/maze_scores",
+      {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          player_name: name,
+          time_seconds: seconds
+        })
+      }
+    );
+    
 
     if (!response.ok) {
       throw new Error(await response.text());
@@ -132,7 +182,7 @@ async function saveMazeScore(name, seconds) {
     console.error("Error saving maze score:", error);
   }
 }
-
+  
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
 scene.fog = new THREE.Fog(0x87ceeb, 18, 55);
@@ -478,6 +528,7 @@ window.addEventListener("resize", () => {
 });
 
 animate();
+loadMazeLeaderboard();
 </script>
 </body>
 </html>
