@@ -103,6 +103,36 @@ button {
 import * as THREE from
 "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
+const SUPABASE_URL = "https://fqhflhtpvoooartintsf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZdDldrP-H9J-MViPJXbghw_PCgxN6si";
+async function saveMazeScore(name, seconds) {
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/maze_scores",
+      {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          player_name: name,
+          time_seconds: seconds
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    console.log("Maze score saved successfully!");
+  } catch (error) {
+    console.error("Error saving maze score:", error);
+  }
+}
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
 scene.fog = new THREE.Fog(0x87ceeb, 18, 55);
@@ -404,7 +434,11 @@ function animate() {
     if (exitDistance < 1.4) {
       if (collected === 5) {
         finished = true;
+     const completionTime = Math.floor(
+        (performance.now() - startTime) / 1000
+      );
 
+  saveMazeScore(window.playerName, completionTime);
         document.getElementById("message").textContent =
           "🎉 Congratulations! You escaped the maze!";
       } else {
