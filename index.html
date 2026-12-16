@@ -58,6 +58,31 @@ button {
 </head>
 <body>
 
+<div id="playerSetup" style="
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:20;
+  background:#1e293b;
+  padding:25px;
+  border-radius:15px;
+  text-align:center;
+  width:280px;
+">
+  <h2>🏰 3D Maze Adventure</h2>
+  <p>Enter your player name:</p>
+  <input
+    id="playerName"
+    type="text"
+    placeholder="Your name"
+    maxlength="20"
+    style="padding:12px;width:85%;border-radius:8px;"
+  >
+  <br><br>
+  <button id="startGame">Start Game</button>
+</div>
+
 <div id="hud">
   <h2>🏰 3D Maze Adventure</h2>
   <p>🪙 Coins: <span id="coins">0</span> / 5</p>
@@ -103,7 +128,22 @@ renderer.setPixelRatio(
 );
 
 document.body.appendChild(renderer.domElement);
+renderer.domElement.style.display = "none";
 
+document.getElementById("startGame").addEventListener("click", () => {
+  const name = document.getElementById("playerName").value.trim();
+
+  if (!name) {
+    alert("Please enter your name first!");
+    return;
+  }
+
+  window.playerName = name;
+  document.getElementById("playerSetup").style.display = "none";
+  renderer.domElement.style.display = "block";
+});
+
+  
 scene.add(new THREE.HemisphereLight(
   0xffffff, 0x555555, 2
 ));
