@@ -301,11 +301,11 @@ function animate() {
   if (!finished) {
 
     if (keys.ArrowLeft || keys.a) {
-      player.angle -= turnSpeed;
+      player.angle += turnSpeed;
     }
 
     if (keys.ArrowRight || keys.d) {
-      player.angle += turnSpeed;
+      player.angle -= turnSpeed;
     }
 
     if (keys.ArrowUp || keys.w) {
